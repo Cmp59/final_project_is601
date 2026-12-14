@@ -318,8 +318,11 @@ class TestReportsMultiUser:
         # Wait for the reports data to load
         page.wait_for_load_state("networkidle", timeout=5000)
         
-        # Wait for the element to contain the correct value
-        page.wait_for_function("document.getElementById('totalCalculations').textContent === '3'", timeout=5000)
+        # Wait for the element to exist and contain the correct value
+        page.wait_for_function(
+            "document.getElementById('totalCalculations') && document.getElementById('totalCalculations').textContent === '3'",
+            timeout=5000
+        )
         
         # Verify user 1 sees only their 3 calculations
         total_calcs = page.locator("#totalCalculations")
