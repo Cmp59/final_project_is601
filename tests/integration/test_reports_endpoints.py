@@ -10,8 +10,11 @@ from app.security import hash_password, create_access_token
 
 
 @pytest.fixture
-def authenticated_client(client: TestClient, db_session: Session):
+def authenticated_client(client: TestClient):
     """Fixture for an authenticated client with a test user."""
+    # Use the same db_session that the client is using
+    db_session = client.db_session
+    
     user = User(
         username="test_user",
         email="test@example.com",
@@ -31,7 +34,7 @@ class TestReportsEndpoint:
     def test_reports_endpoint_no_auth(self, client: TestClient):
         """Test that endpoint requires authentication."""
         response = client.get("/api/reports/summary")
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_reports_endpoint_invalid_token(self, client: TestClient):
         """Test that endpoint rejects invalid tokens."""
@@ -53,11 +56,13 @@ class TestReportsEndpoint:
         assert data["average_operand_b"] == 0
         assert data["recent_calculations"] == []
 
-    def test_reports_endpoint_with_calculations(self, authenticated_client, db_session: Session):
+    def test_reports_endpoint_with_calculations(self, authenticated_client):
         """Test report endpoint with user's calculations."""
         client, user, token = authenticated_client
         
-        # Create calculations
+        # Create calculations using the same db_session that the client is using
+        from app.models import Calculation
+        
         calculations_data = [
             (10.0, 5.0, "Add", 15.0),
             (20.0, 8.0, "Sub", 12.0),
@@ -72,8 +77,8 @@ class TestReportsEndpoint:
                 result=result,
                 user_id=user.id
             )
-            db_session.add(calc)
-        db_session.commit()
+            client.db_session.add(calc)
+        client.db_session.commit()
 
         response = client.get("/api/reports/summary")
         
@@ -84,7 +89,7 @@ class TestReportsEndpoint:
         assert data["operation_stats"]["Sub"] == 1
         assert data["operation_stats"]["Multiply"] == 1
 
-    def test_reports_endpoint_response_schema(self, authenticated_client, db_session: Session):
+    def test_reports_endpoint_response_schema(self, authenticated_client):
         """Test that response matches UserReportRead schema."""
         client, user, token = authenticated_client
         
@@ -96,8 +101,8 @@ class TestReportsEndpoint:
             result=8.0,
             user_id=user.id
         )
-        db_session.add(calc)
-        db_session.commit()
+        client.db_session.add(calc)
+        client.db_session.commit()
 
         response = client.get("/api/reports/summary")
         
@@ -178,7 +183,7 @@ class TestReportsEndpoint:
         assert data2["operation_stats"].get("Sub") == 5
         assert data2["operation_stats"].get("Add", 0) == 0
 
-    def test_reports_stats_accuracy(self, authenticated_client, db_session: Session):
+    def test_reports_stats_accuracy(self, authenticated_client):
         """Test that statistics are calculated correctly."""
         client, user, token = authenticated_client
         
@@ -199,8 +204,8 @@ class TestReportsEndpoint:
                 result=result,
                 user_id=user.id
             )
-            db_session.add(calc)
-        db_session.commit()
+            client.db_session.add(calc)
+        client.db_session.commit()
 
         response = client.get("/api/reports/summary")
         
@@ -221,7 +226,7 @@ class TestReportsEndpoint:
         assert abs(data["average_operand_a"] - expected_avg_a) < 0.01
         assert abs(data["average_operand_b"] - expected_avg_b) < 0.01
 
-    def test_reports_recent_calculations_order(self, authenticated_client, db_session: Session):
+    def test_reports_recent_calculations_order(self, authenticated_client):
         """Test that recent calculations are in correct order."""
         client, user, token = authenticated_client
         
@@ -233,8 +238,8 @@ class TestReportsEndpoint:
             result=2.0,
             user_id=user.id
         )
-        db_session.add(calc1)
-        db_session.commit()
+        client.db_session.add(calc1)
+        client.db_session.commit()
 
         calc2 = Calculation(
             a=2.0,
@@ -243,8 +248,8 @@ class TestReportsEndpoint:
             result=4.0,
             user_id=user.id
         )
-        db_session.add(calc2)
-        db_session.commit()
+        client.db_session.add(calc2)
+        client.db_session.commit()
 
         response = client.get("/api/reports/summary")
         

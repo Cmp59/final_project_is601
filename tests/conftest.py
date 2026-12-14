@@ -10,6 +10,7 @@ import requests
 import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
+from app.database import get_db
 
 @pytest.fixture(scope='session')
 def fastapi_server():
@@ -152,3 +153,78 @@ def page(browser):
     page = browser.new_page()
     yield page
     page.close()
+
+@pytest.fixture(scope="function")
+def db_session(monkeypatch, tmp_path):
+    """
+    Fixture to provide a database session for unit and integration tests.
+    Creates a fresh database session for each test and rolls back changes after.
+    """
+    from app.database import get_engine
+    from app.models import Base
+    
+    # Create a file-based SQLite database for testing (avoids threading issues)
+    db_file = tmp_path / "test.db"
+    test_db_url = f"sqlite:///{db_file}"
+    
+    # Set environment variable before importing app to control get_engine
+    monkeypatch.setenv("DATABASE_URL", test_db_url)
+    monkeypatch.setenv("TEST_DATABASE_URL", test_db_url)
+    
+    # Clear the get_engine cache to force a new engine for this test
+    get_engine.cache_clear()
+    
+    # Now get the engine which will use our database URL
+    engine = get_engine()
+    
+    # Create all tables
+    Base.metadata.create_all(bind=engine)
+    
+    # Create a session
+    session = Session(engine)
+    
+    yield session
+    
+    # Rollback any pending transactions and close the session
+    session.rollback()
+    session.close()
+    
+    # Drop all tables after test
+    Base.metadata.drop_all(bind=engine)
+    
+    # Clear the cache again after the test
+    get_engine.cache_clear()
+
+@pytest.fixture(scope="function")
+def client(db_session: Session):
+    """
+    Fixture to provide a FastAPI TestClient with mocked database dependency.
+    Uses the db_session fixture for all database operations.
+    """
+    from fastapi.testclient import TestClient
+    from main import app
+    
+    # Store the original override
+    original_override = app.dependency_overrides.get(get_db)
+    
+    # Override the get_db dependency to use our test session
+    def override_get_db():
+        try:
+            yield db_session
+        finally:
+            pass  # Don't close the session, let the fixture handle it
+    
+    app.dependency_overrides[get_db] = override_get_db
+    
+    client = TestClient(app)
+    
+    # Store the db_session in the client for access in fixtures
+    client.db_session = db_session
+    
+    yield client
+    
+    # Restore original override or clear
+    if original_override:
+        app.dependency_overrides[get_db] = original_override
+    else:
+        app.dependency_overrides.pop(get_db, None)

@@ -280,4 +280,7 @@ class TestReportAggregation:
 
         assert report_data["total_calculations"] == 2
         assert len(report_data["recent_calculations"]) == 2
-        assert report_data["recent_calculations"][1]["result"] is None
+        # Most recent (calc2) should be first
+        assert report_data["recent_calculations"][0]["result"] is None
+        # Older (calc1) should be second
+        assert report_data["recent_calculations"][1]["result"] == 8.0

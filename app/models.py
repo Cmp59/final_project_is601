@@ -53,7 +53,12 @@ class User(Base):
         avg_b = sum(float(calc.b) for calc in calculations) / len(calculations)
         
         # Get recent calculations (last 10)
-        recent = sorted(calculations, key=lambda x: x.created_at or datetime.min, reverse=True)[:10]
+        # Sort by created_at DESC, then by ID DESC as tiebreaker
+        recent = sorted(
+            calculations,
+            key=lambda x: (x.created_at or datetime.min, x.id),
+            reverse=True
+        )[:10]
         recent_data = [
             {
                 "id": calc.id,
