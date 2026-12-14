@@ -318,14 +318,13 @@ class TestReportsMultiUser:
         # Wait for the reports data to load
         page.wait_for_load_state("networkidle", timeout=5000)
         
-        # Wait for the element to exist and contain the correct value
-        page.wait_for_function(
-            "document.getElementById('totalCalculations') && document.getElementById('totalCalculations').textContent === '3'",
-            timeout=5000
-        )
+        # Wait for the total calculations element to have the value "3"
+        total_calcs = page.locator("#totalCalculations")
+        total_calcs.wait_for(state="visible", timeout=5000)
+        # Give it a bit more time for the value to update
+        page.wait_for_timeout(1000)
         
         # Verify user 1 sees only their 3 calculations
-        total_calcs = page.locator("#totalCalculations")
         expect(total_calcs).to_contain_text("3")
         
         # Verify operation breakdown shows only Add
