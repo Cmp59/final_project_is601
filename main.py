@@ -10,8 +10,9 @@ from app.operations import add, subtract, multiply, divide
 from app.database import get_db, get_engine
 from app.models import Base, User, Calculation
 from app.factory import CalculationFactory
-from app.schemas import UserCreate, UserRead, CalculationCreate, CalculationRead, UserRegister, UserLogin, Token
+from app.schemas import UserCreate, UserRead, CalculationCreate, CalculationRead, UserRegister, UserLogin, Token, UserReportRead
 from app.security import hash_password, verify_password, create_access_token, decode_token
+from app import reports
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -130,6 +131,13 @@ async def calculations_dashboard(request: Request):
     Serve the calculations dashboard page for BREAD operations.
     """
     return templates.TemplateResponse(request, "calculations.html")
+
+@app.get("/reports")
+async def reports_page(request: Request):
+    """
+    Serve the reports/statistics page.
+    """
+    return templates.TemplateResponse(request, "reports.html")
 
 @app.get("/health")
 def health_check():
@@ -401,6 +409,24 @@ def delete_calculation(id: int, current_user: User = Depends(get_current_user), 
         db.rollback()
         logger.error(f"Error deleting calculation: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/reports/summary", response_model=UserReportRead, status_code=200, responses={401: {"model": ErrorResponse}})
+async def get_user_report(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """
+    Get calculation report summary for the authenticated user.
+    
+    Returns:
+        - total_calculations: Total number of calculations
+        - operation_stats: Breakdown by operation type
+        - average_operand_a: Average value of first operand
+        - average_operand_b: Average value of second operand
+        - recent_calculations: Last 10 calculations
+    
+    Raises:
+        401: If user is not authenticated
+    """
+    logger.info(f"Report requested for user_id={current_user.id}")
+    return await reports.get_user_report(current_user, db)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
