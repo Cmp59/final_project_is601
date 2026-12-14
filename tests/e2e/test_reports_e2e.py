@@ -224,15 +224,17 @@ class TestReportsUpdates:
         
         # Navigate to reports
         page.goto(f"{BASE_URL}/reports")
+        # Wait for the reports data to load
+        page.wait_for_load_state("networkidle", timeout=5000)
         
         # Verify data is displayed
         total_calcs = page.locator("#totalCalculations")
         expect(total_calcs).to_contain_text("1")
         
-        # Verify operation shows Sub
-        operation_item = page.locator(".operation-item")
-        expect(operation_item).to_contain_text("Sub")
-        expect(operation_item).to_contain_text("1")
+        # Verify operation shows Sub - use filter to find the specific operation
+        operation_items = page.locator(".operation-item")
+        sub_operation = operation_items.filter(has_text="Sub")
+        expect(sub_operation).to_contain_text("1")
 
 
 class TestReportsAccuracy:
@@ -313,6 +315,8 @@ class TestReportsMultiUser:
         
         # Navigate to reports
         page.goto(f"{BASE_URL}/reports")
+        # Wait for the reports data to load
+        page.wait_for_load_state("networkidle", timeout=5000)
         
         # Verify user 1 sees only their 3 calculations
         total_calcs = page.locator("#totalCalculations")
@@ -334,6 +338,8 @@ class TestReportsMultiUser:
         
         # Navigate to reports
         page.goto(f"{BASE_URL}/reports")
+        # Wait for the reports data to load
+        page.wait_for_load_state("networkidle", timeout=5000)
         
         # Verify user 2 sees only their 5 calculations
         total_calcs = page.locator("#totalCalculations")
