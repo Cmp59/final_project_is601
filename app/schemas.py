@@ -104,3 +104,34 @@ class CalculationRead(BaseModel):
     result: float | None
     user_id: int | None
     created_at: datetime | None
+
+
+class RecentCalculationRead(BaseModel):
+    """Schema for recent calculation in report."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    a: float
+    b: float
+    type: str
+    result: float | None
+    created_at: datetime | None
+
+
+class OperationStats(BaseModel):
+    """Schema for operation type statistics."""
+    model_config = ConfigDict(extra="forbid")
+
+    operation: str = Field(..., description="Operation type (Add, Sub, Multiply, Divide)")
+    count: int = Field(..., description="Number of times operation was performed")
+
+
+class UserReportRead(BaseModel):
+    """Schema for user calculation report."""
+    model_config = ConfigDict(extra="forbid")
+
+    total_calculations: int = Field(..., description="Total number of calculations")
+    operation_stats: dict = Field(..., description="Count of calculations by operation type")
+    average_operand_a: float = Field(..., description="Average value of first operand")
+    average_operand_b: float = Field(..., description="Average value of second operand")
+    recent_calculations: list[RecentCalculationRead] = Field(..., description="Last 10 calculations")
