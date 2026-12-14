@@ -12,6 +12,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from app.database import get_db
 
+BASE_URL = "http://localhost:8000"
+
 @pytest.fixture(scope='session')
 def fastapi_server():
     """
@@ -228,3 +230,53 @@ def client(db_session: Session):
         app.dependency_overrides[get_db] = original_override
     else:
         app.dependency_overrides.pop(get_db, None)
+
+@pytest.fixture(scope="function")
+def authenticated_page(page):
+    """Create an authenticated page by logging in a test user."""
+    import uuid
+    
+    # Register a new user
+    unique_email = f"testuser_{uuid.uuid4().hex[:8]}@test.com"
+    password = "SecurePassword123!"
+    
+    # Register via API
+    register_response = requests.post(
+        f"{BASE_URL}/register",
+        json={
+            "email": unique_email,
+            "password": password
+        }
+    )
+    
+    if register_response.status_code not in [201, 200]:
+        # Try login if already exists
+        login_response = requests.post(
+            f"{BASE_URL}/login",
+            json={
+                "email": unique_email,
+                "password": password
+            }
+        )
+        if login_response.status_code != 200:
+            raise Exception(f"Failed to register/login user: {register_response.text}")
+        token = login_response.json().get("access_token")
+        user_id = login_response.json().get("user_id")
+    else:
+        token = register_response.json().get("access_token")
+        user_id = register_response.json().get("user_id")
+    
+    # Navigate to login page
+    page.goto(f"http://localhost:8000/login")
+    
+    # Fill in login form
+    page.fill("input[name='email']", unique_email)
+    page.fill("input[name='password']", password)
+    
+    # Submit login
+    page.click("button[type='submit']")
+    
+    # Wait for redirect to calculations dashboard
+    page.wait_for_url("http://localhost:8000/calculations-dashboard", timeout=5000)
+    
+    return page, token, unique_email
