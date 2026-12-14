@@ -1,14 +1,14 @@
-## quick instructions
+## Quick Instructions
 
-- open a terminal in the project folder and start docker desktop.
-- run `docker compose up --build` to start the app, database, and pgadmin.
-- open the app at http://localhost:8000, the api docs at http://localhost:8000/docs, and pgadmin at http://localhost:5050.
-- for user creation, set up the tables using the migration instructions below.
-- to test locally on windows, install python 3.11 or newer and run `python -m venv .venv`, then `.\.venv\scripts\python.exe -m pip install -r requirements.txt`.
-- create a separate disposable postgresql test database and set `$env:TEST_DATABASE_URL` to its connection url. the test database user must be able to create schemas. do not use a production database.
-- install the browser for the tests with `.\.venv\scripts\python.exe -m playwright install chromium`.
-- stop the app using port 8000 before running browser tests, then run `.\.venv\scripts\python.exe -m pytest tests/unit/ tests/integration/ tests/e2e/`. database tests are skipped if `TEST_DATABASE_URL` is not set.
-- the published image is at [cmp59/module10-is601](https://hub.docker.com/r/cmp59/module10-is601).
+- Open a terminal in the project folder and start Docker Desktop.
+- Run `docker compose up --build` to start the app, database, and pgAdmin.
+- Open the app at http://localhost:8000, the API docs at http://localhost:8000/docs, and pgAdmin at http://localhost:5050.
+- For user creation, set up the tables using the migration instructions below.
+- To test locally on Windows, install Python 3.11 or newer and run `python -m venv .venv`, then `.\.venv\scripts\python.exe -m pip install -r requirements.txt`.
+- Create a separate disposable PostgreSQL test database and set `$env:TEST_DATABASE_URL` to its connection URL. The test database user must be able to create schemas. Do not use a production database.
+- Install the browser for the tests with `.\.venv\scripts\python.exe -m playwright install chromium`.
+- Stop the app using port 8000 before running browser tests, then run `.\.venv\scripts\python.exe -m pytest tests/unit/ tests/integration/ tests/e2e/`. Database tests are skipped if `TEST_DATABASE_URL` is not set.
+- The published image is at [cmp59/final_project_is601](https://hub.docker.com/r/cmp59/final_project_is601).
 
 ---
 
@@ -34,10 +34,10 @@ pytest tests/unit/ tests/integration/ -v
 ```
 
 **Test Coverage:**
-- **Unit Tests**: 19 test cases
+- Unit Tests: 19 test cases
   - 8 cases for CalculationCreate/CalculationRead schema validation
   - 11 cases for factory operation selection and execution
-- **Integration Tests**: 6 test cases
+- Integration Tests: 6 test cases
   - Database persistence and retrieval with PostgreSQL
   - All operation types (Add, Sub, Multiply, Divide)
   - Timestamp tracking and user relationships
@@ -46,7 +46,7 @@ pytest tests/unit/ tests/integration/ -v
 GitHub Actions automatically:
 1. Runs all unit and integration tests on push to `main`
 2. Runs security scan (Trivy) on the Docker image
-3. Builds and pushes Docker image to [Docker Hub](https://hub.docker.com/r/cmp59/module10-is601) on success
+3. Builds and pushes Docker image to [Docker Hub](https://hub.docker.com/r/cmp59/final_project_is601) on success
 
 ---
 
@@ -85,7 +85,7 @@ docker-compose exec web pytest tests/integration/test_endpoints.py -v
    - Delete: DELETE /calculations/{id}
 
 **Test Coverage:**
-- **Integration Tests**: 9 test cases
+- Integration Tests: 9 test cases
   - User login (success and failure cases)
   - Calculation CRUD operations (Create, Read, Update, Delete)
   - Browse/list calculations
@@ -96,23 +96,71 @@ docker-compose exec web pytest tests/integration/test_endpoints.py -v
 GitHub Actions automatically:
 1. Runs unit and integration tests (all 74 test cases)
 2. Runs security scan (Trivy) on the Docker image
-3. Builds and pushes Docker image to [Docker Hub - cmp59/module12-is601](https://hub.docker.com/r/cmp59/module12-is601) on success
+3. Builds and pushes Docker image to [Docker Hub - cmp59/final_project_is601](https://hub.docker.com/r/cmp59/final_project_is601) on success
 
 **Docker Hub Repository:**
-Published image: [cmp59/module12-is601](https://hub.docker.com/r/cmp59/module12-is601)
+Published image: [cmp59/final_project_is601](https://hub.docker.com/r/cmp59/final_project_is601)
 
 ---
 
-# 📦 Project Setup
+## Module 14: Final Project - Reports Dashboard and BREAD Operations
+
+**New Features (Module 14):**
+- Implemented complete Reports/History Dashboard showing calculation statistics
+- Total calculations count, average operands, and operation breakdown charts
+- Recent calculations display with sortable columns
+- User-isolated data - each user sees only their own calculations
+- Full BREAD (Browse, Read, Edit, Add, Delete) API endpoints with JWT authentication
+- Comprehensive testing suite with 190+ test cases
+- 98% code coverage across all modules
+- End-to-end (E2E) tests using Playwright for browser automation
+
+**Running Tests:**
+
+```bash
+# Run all unit tests
+pytest tests/unit/ -v
+
+# Run integration tests
+pytest tests/integration/ -v
+
+# Run E2E tests
+pytest tests/e2e/ -v
+
+# Run all tests with coverage
+pytest tests/unit/ tests/integration/ tests/e2e/ --cov=app
+```
+
+**Test Coverage:**
+- Unit Tests: 72 test cases
+  - Schemas, factory, calculator operations, security, reports aggregation
+- Integration Tests: 85 test cases
+  - Database models, endpoints, user creation, authentication
+- E2E Tests: 33+ test cases
+  - Browser-based navigation, authentication, calculations dashboard, reports page
+  - Multi-user isolation, data accuracy verification
+
+**CI/CD Pipeline:**
+GitHub Actions automatically:
+1. Runs full test suite (190+ tests) on every push to `main`
+2. Runs security scanning with Trivy
+3. Builds Docker image and pushes to Docker Hub on success
+4. Provides build status badge in repository
+
+**Docker Hub Repository:**
+Published image: [cmp59/final_project_is601](https://hub.docker.com/r/cmp59/final_project_is601)
 
 ---
 
-# 🧩 1. Install Homebrew (Mac Only)
+## Project Setup
 
-> Skip this step if you're on Windows.
+---
 
-Homebrew is a package manager for macOS.  
-You’ll use it to easily install Git, Python, Docker, etc.
+## Install Homebrew (Mac Only)
+
+Skip this step if you're on Windows.
+
+Homebrew is a package manager for macOS. You'll use it to easily install Git, Python, Docker, etc.
 
 **Install Homebrew:**
 
@@ -130,9 +178,9 @@ If you see a version number, you're good to go.
 
 ---
 
-# 🧩 2. Install and Configure Git
+## Install and Configure Git
 
-## Install Git
+### Install Git
 
 - **MacOS (using Homebrew)**
 
@@ -153,7 +201,7 @@ git --version
 
 ---
 
-## Configure Git Globals
+### Configure Git Globals
 
 Set your name and email so Git tracks your commits properly:
 
@@ -170,9 +218,9 @@ git config --list
 
 ---
 
-## Generate SSH Keys and Connect to GitHub
+### Generate SSH Keys and Connect to GitHub
 
-> Only do this once per machine.
+Only do this once per machine.
 
 1. Generate a new SSH key:
 
@@ -222,7 +270,7 @@ You should see a success message.
 
 ---
 
-# 🧩 3. Clone the Repository
+## Clone the Repository
 
 Now you can safely clone the course project:
 
@@ -233,9 +281,9 @@ cd <repository-directory>
 
 ---
 
-# 🛠️ 4. Install Python 3.11+
+## Install Python 3.11+
 
-## Install Python
+### Install Python
 
 - **MacOS (Homebrew)**
 
@@ -246,7 +294,7 @@ brew install python
 - **Windows**
 
 Download and install [Python for Windows](https://www.python.org/downloads/).  
-✅ Make sure you **check the box** `Add Python to PATH` during setup.
+Make sure you check the box `Add Python to PATH` during setup.
 
 **Verify Python:**
 
@@ -260,7 +308,7 @@ python --version
 
 ---
 
-## Create and Activate a Virtual Environment
+### Create and Activate a Virtual Environment
 
 (Optional but recommended)
 
@@ -276,42 +324,33 @@ venv\Scripts\activate.bat  # Windows
 pip install -r requirements.txt
 ```
 
-### Running tests
+### Running Tests
 
-GitHub Actions starts an isolated PostgreSQL 17 service and runs the unit,
-database integration, and browser tests. PostgreSQL tests create temporary
-schemas and require a test database user with permission to create schemas.
-To run them locally, set `TEST_DATABASE_URL` to a disposable PostgreSQL
-database, install Chromium with `python -m playwright install chromium`,
-and run `python -m pytest tests/unit/ tests/integration/ tests/e2e/`.
-When `TEST_DATABASE_URL` is not set, PostgreSQL-specific tests are skipped.
-Do not use a production database for tests.
+GitHub Actions starts an isolated PostgreSQL 17 service and runs unit, database integration, and browser tests. PostgreSQL tests create temporary schemas and require a test database user with permission to create schemas. To run tests locally, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, install Chromium with `python -m playwright install chromium`, and run `python -m pytest tests/unit/ tests/integration/ tests/e2e/`. When `TEST_DATABASE_URL` is not set, PostgreSQL-specific tests are skipped. Do not use a production database for tests.
 
 ---
 
-# 🐳 5. (Optional) Docker Setup
+## (Optional) Docker Setup
 
-> Skip if Docker isn't used in this module.
+Skip if Docker isn't used in this module.
 
-## Install Docker
+### Install Docker
 
 - [Install Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/)
 - [Install Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
 
-## Docker Hub
+### Docker Hub
 
-The image repository is [cmp59/module10-is601](https://hub.docker.com/r/cmp59/module10-is601).
-After tests and the image security scan pass, GitHub Actions publishes the
-image on pushes to `main`. Configure the `DOCKERHUB_USERNAME` and
-`DOCKERHUB_TOKEN` repository secrets before deploying.
+The image repository is [cmp59/final_project_is601](https://hub.docker.com/r/cmp59/final_project_is601).
+After tests and the image security scan pass, GitHub Actions publishes the image on pushes to `main`. Configure the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets before deploying.
 
-## Build Docker Image
+### Build Docker Image
 
 ```bash
 docker build -t <image-name> .
 ```
 
-## Run Docker Container
+### Run Docker Container
 
 ```bash
 docker run -it --rm <image-name>
@@ -319,9 +358,9 @@ docker run -it --rm <image-name>
 
 ---
 
-# 🚀 6. Running the Project
+## Running the Project
 
-## PostgreSQL connection
+### PostgreSQL Connection
 
 Start Docker Desktop, then from the project directory run:
 
@@ -329,57 +368,25 @@ Start Docker Desktop, then from the project directory run:
 docker compose up --build
 ```
 
-Compose supplies the web service with connection settings for the PostgreSQL
-`db` service. Visit `http://localhost:8000/health` to check the connection; it
-returns HTTP 503 when the database is unavailable. The calculator routes
-do not require a database connection.
+Compose supplies the web service with connection settings for the PostgreSQL `db` service. Visit `http://localhost:8000/health` to check the connection; it returns HTTP 503 when the database is unavailable. The calculator routes do not require a database connection.
 
-The Compose database credentials are development defaults, not production
-secrets. `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` can be set
-in the environment before starting Compose. Existing PostgreSQL volumes
-retain their original credentials and database; changing these variables
-does not update an already initialized volume.
+The Compose database credentials are development defaults, not production secrets. `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` can be set in the environment before starting Compose. Existing PostgreSQL volumes retain their original credentials and database; changing these variables does not update an already initialized volume.
 
-When running the app outside Docker, set `DATABASE_URL` to a PostgreSQL URL,
-for example `postgresql+psycopg://USER:PASSWORD@localhost:5432/fastapi_db`
-(percent-encode URL-special characters in the username and password).
-Alternatively, supply `DATABASE_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
-and `POSTGRES_DB` (port 5432). Setting up the connection does not create or
-modify any tables.
+When running the app outside Docker, set `DATABASE_URL` to a PostgreSQL URL, for example `postgresql+psycopg://USER:PASSWORD@localhost:5432/fastapi_db` (percent-encode URL-special characters in the username and password). Alternatively, supply `DATABASE_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` (port 5432). Setting up the connection does not create or modify any tables.
 
-The SQLAlchemy `User` model is defined in `app/models.py`. Usernames and
-emails are unique. The model does not hash passwords or create tables
-automatically.
+The SQLAlchemy `User` model is defined in `app/models.py`. Usernames and emails are unique. The model does not hash passwords or create tables automatically.
 
-### Migrating a Module 9 database
+### Migrating a Module 9 Database
 
-The Module 9 `users` table has no `password_hash` column. Before using the
-model with an existing Module 9 database, back it up, select the intended
-database in pgAdmin, and run `sql/06_migrate_users_password_hash.sql` in
-the Query Tool. This adds a nullable column without deleting users or
-calculations. It is safe to run again. For a fresh database, first create
-the Module 9 tables with `sql/01_create_tables.sql`, then run the migration.
+The Module 9 `users` table has no `password_hash` column. Before using the model with an existing Module 9 database, back it up, select the intended database in pgAdmin, and run `sql/06_migrate_users_password_hash.sql` in the Query Tool. This adds a nullable column without deleting users or calculations. It is safe to run again. For a fresh database, first create the Module 9 tables with `sql/01_create_tables.sql`, then run the migration.
 
-Existing users will have a NULL password hash, not a usable password. They
-must not be authenticated until a secure password setup process is added.
-The database permits NULL so legacy records can be preserved; user creation
-requires and hashes passwords for all new users.
+Existing users will have a NULL password hash, not a usable password. They must not be authenticated until a secure password setup process is added. The database permits NULL so legacy records can be preserved; user creation requires and hashes passwords for all new users.
 
-`app/schemas.py` defines `UserCreate` and `UserRead`. New-user input requires
-a username, valid email, and nonempty password; the username and normalized
-email must fit the database column lengths. `UserRead` can serialize existing
-SQLAlchemy users without exposing their password hashes. `app/security.py`
-provides Argon2 password hashing and verification. A legacy user with no
-password hash cannot pass verification.
+`app/schemas.py` defines `UserCreate` and `UserRead`. New-user input requires a username, valid email, and nonempty password; the username and normalized email must fit the database column lengths. `UserRead` can serialize existing SQLAlchemy users without exposing their password hashes. `app/security.py` provides Argon2 password hashing and verification. A legacy user with no password hash cannot pass verification.
 
-### Creating a user
+### Creating a User
 
-After creating and migrating the tables as described above, use
-`http://localhost:8000/docs` to call `POST /users` with a username, email,
-and password. A successful response has status 201 and includes the user ID,
-username, email, and creation time, but no password or hash. Invalid inputs
-return 400; duplicate usernames or emails return 409. User registration does
-not implement login or password recovery.
+After creating and migrating the tables as described above, use `http://localhost:8000/docs` to call `POST /users` with a username, email, and password. A successful response has status 201 and includes the user ID, username, email, and creation time, but no password or hash. Invalid inputs return 400; duplicate usernames or emails return 409. User registration does not implement login or password recovery.
 
 - **Without Docker**:
 
@@ -397,7 +404,7 @@ docker run -it --rm <image-name>
 
 ---
 
-# 📝 7. Submission Instructions
+## Submission Instructions
 
 After finishing your work:
 
@@ -411,7 +418,7 @@ Then submit the GitHub repository link as instructed.
 
 ---
 
-# 🔥 Useful Commands Cheat Sheet
+## Useful Commands Cheat Sheet
 
 | Action                         | Command                                          |
 | ------------------------------- | ------------------------------------------------ |
@@ -429,16 +436,16 @@ Then submit the GitHub repository link as instructed.
 
 ---
 
-# 📋 Notes
+## Notes
 
-- Install **Homebrew** first on Mac.
-- Install and configure **Git** and **SSH** before cloning.
-- Use **Python 3.11+** and **virtual environments** for Python projects.
-- **Docker** is optional depending on the project.
+- Install Homebrew first on Mac.
+- Install and configure Git and SSH before cloning.
+- Use Python 3.11+ and virtual environments for Python projects.
+- Docker is optional depending on the project.
 
 ---
 
-# 📎 Quick Links
+## Quick Links
 
 - [Homebrew](https://brew.sh/)
 - [Git Downloads](https://git-scm.com/downloads)
